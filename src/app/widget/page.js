@@ -1,5 +1,9 @@
-import ChatWidget from '../components/ChatWidget';
+import ChatWidget from "../components/ChatWidget";
 
 export default function WidgetPage() {
-  return <ChatWidget />;
+  return (
+    <div style={{ background: "transparent" }}>
+      <ChatWidget />
+    </div>
+  );
 }
