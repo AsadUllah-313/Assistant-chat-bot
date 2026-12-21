@@ -1,0 +1,81 @@
+
+import time
+import pytest
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+URL = "https://assistant-chat-bot-ten.vercel.app/widget"
+
+
+@pytest.fixture
+def driver():
+    browser = webdriver.Chrome()
+    browser.maximize_window()
+    browser.get(URL)
+
+    wait = WebDriverWait(browser, 60)
+    emoji = "\U0001F4AC"
+
+    buttons = browser.find_elements(
+        By.XPATH, f"//button[contains(., '{emoji}')]"
+    )
+
+    for button in reversed(buttons):
+        if button.is_displayed():
+            browser.execute_script("arguments[0].click();", button)
+            break
+
+    wait.until(
+        EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, "input[placeholder='Message...']")
+        )
+    )
+
+    yield browser
+    browser.quit()
+
+
+def ask_order_question(driver, query, screenshot):
+    wait = WebDriverWait(driver, 60)
+
+    chat_input = wait.until(
+        EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, "input[placeholder='Message...']")
+        )
+    )
+
+    chat_input.send_keys(query)
+
+    send = driver.find_element(
+        By.XPATH, "//button[contains(., '➤')]"
+    )
+    driver.execute_script("arguments[0].click();", send)
+
+    wait.until(
+        lambda d: query in d.find_element(By.TAG_NAME, "body").text
+    )
+
+    time.sleep(15)
+
+    result = driver.find_element(By.TAG_NAME, "body").text
+    print("\nORDER LOOKUP RESULT:\n", result)
+
+    driver.save_screenshot(screenshot)
+
+
+def test_order_status_query(driver):
+    ask_order_question(
+        driver,
+        "Can you check the status of my order #12345?",
+        "order_status_query.png"
+    )
+
+
+def test_unknown_order_query(driver):
+    ask_order_question(
+        driver,
+        "Where is my order #999999999?",
+        "order_unknown_query.png"
+    )
