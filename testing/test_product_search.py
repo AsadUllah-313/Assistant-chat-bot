@@ -6,50 +6,68 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
-def test_product_search():
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+URL = "https://assistant-chat-bot-ten.vercel.app/widget"
+
+
+def open_chat(driver, wait):
+    driver.get(URL)
+
+    emoji = "\U0001F4AC"
+    buttons = driver.find_elements(
+        By.XPATH, f"//button[contains(., '{emoji}')]"
+    )
+
+    for button in reversed(buttons):
+        if button.is_displayed():
+            driver.execute_script(
+                "arguments[0].click();", button
+            )
+            break
+
+    return wait.until(
+        EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, "input[placeholder='Message...']")
+        )
+    )
+
+
+def send_message(driver, wait, chat_input, query):
+    chat_input.send_keys(query)
 
     try:
-        driver.get("https://assistant-chat-bot-ten.vercel.app/widget")
-        wait = WebDriverWait(driver, 60)
-
-        emoji = "\U0001F4AC"
-        buttons = driver.find_elements(
-            By.XPATH, f"//button[contains(., '{emoji}')]"
+        send_button = wait.until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, "button[aria-label='Send']")
+            )
         )
-
-        for button in reversed(buttons):
-            if button.is_displayed():
-                driver.execute_script(
-                    "arguments[0].click();", button
-                )
-                break
-
-        chat_input = wait.until(
-            EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, "input[placeholder='Message...']")
+    except Exception:
+        send_button = wait.until(
+            EC.element_to_be_clickable(
+                (By.XPATH, "//button[contains(., '➤')]")
             )
         )
 
+    driver.execute_script(
+        "arguments[0].click();", send_button
+    )
+
+    wait.until(
+        lambda d: query in d.find_element(
+            By.TAG_NAME, "body"
+        ).text
+    )
+
+
+def test_product_search():
+    driver = webdriver.Chrome()
+    driver.maximize_window()
+    wait = WebDriverWait(driver, 60)
+
+    try:
+        chat_input = open_chat(driver, wait)
+
         query = "Show me black shoes"
-
-        chat_input.send_keys(query)
-
-        send_button = driver.find_element(
-            By.XPATH, "//button[contains(., '➤')]"
-        )
-
-        driver.execute_script(
-            "arguments[0].click();", send_button
-        )
-
-        # Wait for the submitted query to appear in chat
-        wait.until(
-            lambda d: query in d.find_element(
-                By.TAG_NAME, "body"
-            ).text
-        )
+        send_message(driver, wait, chat_input, query)
 
         time.sleep(15)
 
@@ -57,7 +75,7 @@ def test_product_search():
         print(driver.find_element(By.TAG_NAME, "body").text)
 
         driver.save_screenshot("product_search_valid.png")
-        print("\nScreenshot saved: product_search_valid.png")
+        print("Screenshot saved: product_search_valid.png")
 
     finally:
         driver.quit()
@@ -66,39 +84,19 @@ def test_product_search():
 def test_product_search_no_match():
     driver = webdriver.Chrome()
     driver.maximize_window()
+    wait = WebDriverWait(driver, 60)
 
     try:
-        driver.get("https://assistant-chat-bot-ten.vercel.app/widget")
-        wait = WebDriverWait(driver, 60)
-
-        emoji = "\U0001F4AC"
-        buttons = driver.find_elements(
-            By.XPATH, f"//button[contains(., '{emoji}')]"
-        )
-
-        for button in reversed(buttons):
-            if button.is_displayed():
-                driver.execute_script("arguments[0].click();", button)
-                break
-
-        chat_input = wait.until(
-            EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, "input[placeholder='Message...']")
-            )
-        )
+        chat_input = open_chat(driver, wait)
 
         query = "Do you sell xyznonexistentproduct123?"
-        chat_input.send_keys(query)
+        send_message(driver, wait, chat_input, query)
 
-        send = driver.find_element(
-            By.XPATH, "//button[contains(., '➤')]"
-        )
-        driver.execute_script("arguments[0].click();", send)
-
-        wait.until(lambda d: query in d.find_element(By.TAG_NAME, "body").text)
         time.sleep(15)
 
+        print("\n========== NO MATCH RESULT ==========")
         print(driver.find_element(By.TAG_NAME, "body").text)
+
         driver.save_screenshot("product_search_no_match.png")
 
     finally:
@@ -108,26 +106,10 @@ def test_product_search_no_match():
 def test_product_search_empty():
     driver = webdriver.Chrome()
     driver.maximize_window()
+    wait = WebDriverWait(driver, 60)
 
     try:
-        driver.get("https://assistant-chat-bot-ten.vercel.app/widget")
-        wait = WebDriverWait(driver, 60)
-
-        emoji = "\U0001F4AC"
-        buttons = driver.find_elements(
-            By.XPATH, f"//button[contains(., '{emoji}')]"
-        )
-
-        for button in reversed(buttons):
-            if button.is_displayed():
-                driver.execute_script("arguments[0].click();", button)
-                break
-
-        chat_input = wait.until(
-            EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, "input[placeholder='Message...']")
-            )
-        )
+        chat_input = open_chat(driver, wait)
 
         assert chat_input.get_attribute("value") == ""
 
@@ -137,3 +119,53 @@ def test_product_search_empty():
     finally:
         driver.quit()
 
+
+def test_product_search_descriptive_query():
+    driver = webdriver.Chrome()
+    driver.maximize_window()
+    wait = WebDriverWait(driver, 60)
+
+    try:
+        chat_input = open_chat(driver, wait)
+
+        query = "Find me a black leather watch"
+        send_message(driver, wait, chat_input, query)
+
+        time.sleep(15)
+
+        print("\n========== DESCRIPTIVE SEARCH RESULT ==========")
+        print(driver.find_element(By.TAG_NAME, "body").text)
+
+        driver.save_screenshot("product_search_descriptive.png")
+        print("Screenshot saved: product_search_descriptive.png")
+
+    finally:
+        driver.quit()
+
+def test_product_search_long_query():
+    driver = webdriver.Chrome()
+    driver.maximize_window()
+    wait = WebDriverWait(driver, 60)
+
+    try:
+        chat_input = open_chat(driver, wait)
+
+        query = (
+            "I am looking for a stylish black leather watch "
+            "with a premium design, comfortable strap, "
+            "good quality material, and an affordable price. "
+            "Please show me the best available option."
+        )
+
+        send_message(driver, wait, chat_input, query)
+
+        time.sleep(15)
+
+        print("\n========== LONG QUERY RESULT ==========")
+        print(driver.find_element(By.TAG_NAME, "body").text)
+
+        driver.save_screenshot("product_search_long_query.png")
+        print("Screenshot saved: product_search_long_query.png")
+
+    finally:
+        driver.quit()

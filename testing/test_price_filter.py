@@ -86,3 +86,29 @@ def test_no_matching_price_range(driver):
     assert len(response) > len(query)
 
     driver.save_screenshot("price_filter_no_match.png")
+
+
+
+def test_reversed_price_range(driver):
+    query = "Show me watches between $300 and $100"
+    response = send_query(driver, query)
+
+    assert query in response
+    driver.save_screenshot("price_filter_reversed.png")
+
+
+def test_negative_minimum_price(driver):
+    query = "Show me watches between -50 and 300"
+    response = send_query(driver, query)
+
+    assert query in response
+    driver.save_screenshot("price_filter_negative_min.png")
+
+
+def test_negative_maximum_price(driver):
+    query = "Show me watches between 100 and -20"
+    response = send_query(driver, query)
+
+    assert query in response
+    driver.save_screenshot("price_filter_negative_max.png")
+
