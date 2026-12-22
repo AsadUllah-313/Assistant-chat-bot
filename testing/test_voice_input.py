@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -40,7 +44,7 @@ def test_voice_button_visible(driver):
     )
 
     assert voice_button.is_displayed()
-    driver.save_screenshot("voice_button_visible.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "voice_button_visible.png"))
     print("Voice input button found successfully.")
 
 
@@ -52,5 +56,5 @@ def test_voice_button_click(driver):
     )
 
     driver.execute_script("arguments[0].click();", voice_button)
-    driver.save_screenshot("voice_button_clicked.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "voice_button_clicked.png"))
     print("Voice button clicked successfully.")

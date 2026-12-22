@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import time
 import pytest
@@ -62,7 +66,7 @@ def ask_order_question(driver, query, screenshot):
     result = driver.find_element(By.TAG_NAME, "body").text
     print("\nORDER LOOKUP RESULT:\n", result)
 
-    driver.save_screenshot(screenshot)
+    driver.save_screenshot(str(SCREENSHOT_DIR / screenshot))
 
 
 def test_order_status_query(driver):

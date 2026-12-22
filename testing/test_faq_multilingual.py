@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import time
 import pytest
@@ -71,7 +75,7 @@ def test_faq_shipping(driver):
         driver, "What is your shipping policy?"
     )
     assert "What is your shipping policy?" in response
-    driver.save_screenshot("faq_shipping.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "faq_shipping.png"))
 
 
 def test_faq_returns(driver):
@@ -79,7 +83,7 @@ def test_faq_returns(driver):
         driver, "What is your return policy?"
     )
     assert "What is your return policy?" in response
-    driver.save_screenshot("faq_returns.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "faq_returns.png"))
 
 
 def test_urdu_language(driver):
@@ -87,4 +91,4 @@ def test_urdu_language(driver):
         driver, "Aap ki shipping policy kya hai?"
     )
     assert "Aap ki shipping policy kya hai?" in response
-    driver.save_screenshot("faq_urdu.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "faq_urdu.png"))

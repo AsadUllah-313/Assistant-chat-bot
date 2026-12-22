@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import time
 import pytest
@@ -75,7 +79,7 @@ def test_valid_price_range(driver):
     assert query in response
     assert len(response) > len(query)
 
-    driver.save_screenshot("price_filter_valid.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "price_filter_valid.png"))
 
 
 def test_no_matching_price_range(driver):
@@ -85,7 +89,7 @@ def test_no_matching_price_range(driver):
     assert query in response
     assert len(response) > len(query)
 
-    driver.save_screenshot("price_filter_no_match.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "price_filter_no_match.png"))
 
 
 
@@ -94,7 +98,7 @@ def test_reversed_price_range(driver):
     response = send_query(driver, query)
 
     assert query in response
-    driver.save_screenshot("price_filter_reversed.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "price_filter_reversed.png"))
 
 
 def test_negative_minimum_price(driver):
@@ -102,7 +106,7 @@ def test_negative_minimum_price(driver):
     response = send_query(driver, query)
 
     assert query in response
-    driver.save_screenshot("price_filter_negative_min.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "price_filter_negative_min.png"))
 
 
 def test_negative_maximum_price(driver):
@@ -110,5 +114,5 @@ def test_negative_maximum_price(driver):
     response = send_query(driver, query)
 
     assert query in response
-    driver.save_screenshot("price_filter_negative_max.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "price_filter_negative_max.png"))
 

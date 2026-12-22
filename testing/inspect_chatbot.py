@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -47,7 +51,7 @@ try:
             "aria": element.get_attribute("aria-label")
         })
 
-    driver.save_screenshot("chatbot_opened.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "chatbot_opened.png"))
     print("\nChatbot opened and screenshot saved!")
 
 finally:

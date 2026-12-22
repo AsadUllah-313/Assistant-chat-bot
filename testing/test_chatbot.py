@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import pytest
 import time
@@ -52,7 +56,7 @@ def driver():
                     continue
 
         if not opened:
-            browser.save_screenshot("chatbot_open_failed.png")
+            browser.save_screenshot(str(SCREENSHOT_DIR / "chatbot_open_failed.png"))
             raise AssertionError("Chatbot input could not be opened.")
 
     except Exception:
@@ -83,7 +87,7 @@ def test_valid_chat_message(driver):
         lambda d: message in d.find_element(By.TAG_NAME, "body").text
     )
 
-    driver.save_screenshot("valid_chat_message.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "valid_chat_message.png"))
     print("Valid message submitted successfully.")
 
 
@@ -94,7 +98,7 @@ def test_empty_message(driver):
 
     assert chat_input.get_attribute("value") == ""
 
-    driver.save_screenshot("empty_message.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "empty_message.png"))
     print("Empty input condition checked.")
 
 
@@ -107,5 +111,5 @@ def test_whitespace_message(driver):
 
     assert chat_input.get_attribute("value").strip() == ""
 
-    driver.save_screenshot("whitespace_message.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "whitespace_message.png"))
     print("Whitespace input condition checked.")

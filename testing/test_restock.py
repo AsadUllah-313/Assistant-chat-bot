@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -49,7 +53,7 @@ def test_restock_notification_query(driver):
         lambda d: message in d.find_element(By.TAG_NAME, "body").text
     )
 
-    driver.save_screenshot("restock_notification_query.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "restock_notification_query.png"))
     print("Restock notification query submitted.")
 
 
@@ -60,5 +64,5 @@ def test_restock_empty_input(driver):
 
     assert input_box.get_attribute("value") == ""
 
-    driver.save_screenshot("restock_empty_input.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "restock_empty_input.png"))
     print("Empty restock query condition checked.")

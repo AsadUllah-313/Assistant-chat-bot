@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import pytest
 from selenium import webdriver
@@ -29,7 +33,7 @@ def test_admin_dashboard_loads(driver):
         By.TAG_NAME, "body"
     ).text
 
-    driver.save_screenshot("admin_dashboard.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "admin_dashboard.png"))
     print("Admin dashboard loaded successfully.")
 
 
@@ -46,7 +50,7 @@ def test_admin_settings_controls(driver):
 
     assert save_button.is_displayed()
 
-    driver.save_screenshot("admin_settings_controls.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "admin_settings_controls.png"))
     print("Admin settings controls found.")
 
 

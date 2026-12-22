@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import time
 import pytest
@@ -46,7 +50,7 @@ def test_image_upload_control(driver):
 
     print("Image upload input found successfully.")
 
-    driver.save_screenshot("image_upload_control.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "image_upload_control.png"))
 
 
 def test_image_upload_without_file(driver):
@@ -58,4 +62,4 @@ def test_image_upload_without_file(driver):
 
     print("No-file upload condition checked.")
 
-    driver.save_screenshot("image_upload_empty.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "image_upload_empty.png"))

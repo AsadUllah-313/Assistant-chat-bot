@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 import time
 from selenium import webdriver
@@ -74,7 +78,7 @@ def test_product_search():
         print("\n========== PRODUCT SEARCH RESULT ==========")
         print(driver.find_element(By.TAG_NAME, "body").text)
 
-        driver.save_screenshot("product_search_valid.png")
+        driver.save_screenshot(str(SCREENSHOT_DIR / "product_search_valid.png"))
         print("Screenshot saved: product_search_valid.png")
 
     finally:
@@ -97,7 +101,7 @@ def test_product_search_no_match():
         print("\n========== NO MATCH RESULT ==========")
         print(driver.find_element(By.TAG_NAME, "body").text)
 
-        driver.save_screenshot("product_search_no_match.png")
+        driver.save_screenshot(str(SCREENSHOT_DIR / "product_search_no_match.png"))
 
     finally:
         driver.quit()
@@ -113,7 +117,7 @@ def test_product_search_empty():
 
         assert chat_input.get_attribute("value") == ""
 
-        driver.save_screenshot("product_search_empty.png")
+        driver.save_screenshot(str(SCREENSHOT_DIR / "product_search_empty.png"))
         print("Empty product search input checked.")
 
     finally:
@@ -136,7 +140,7 @@ def test_product_search_descriptive_query():
         print("\n========== DESCRIPTIVE SEARCH RESULT ==========")
         print(driver.find_element(By.TAG_NAME, "body").text)
 
-        driver.save_screenshot("product_search_descriptive.png")
+        driver.save_screenshot(str(SCREENSHOT_DIR / "product_search_descriptive.png"))
         print("Screenshot saved: product_search_descriptive.png")
 
     finally:
@@ -164,7 +168,7 @@ def test_product_search_long_query():
         print("\n========== LONG QUERY RESULT ==========")
         print(driver.find_element(By.TAG_NAME, "body").text)
 
-        driver.save_screenshot("product_search_long_query.png")
+        driver.save_screenshot(str(SCREENSHOT_DIR / "product_search_long_query.png"))
         print("Screenshot saved: product_search_long_query.png")
 
     finally:

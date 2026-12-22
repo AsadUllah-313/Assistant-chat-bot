@@ -1,3 +1,7 @@
+from pathlib import Path
+
+SCREENSHOT_DIR = Path(__file__).resolve().parent / 'screenshots'
+SCREENSHOT_DIR.mkdir(exist_ok=True)
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -45,7 +49,7 @@ try:
         if button.is_displayed():
             print(button.text)
 
-    driver.save_screenshot("product_search_inspection.png")
+    driver.save_screenshot(str(SCREENSHOT_DIR / "product_search_inspection.png"))
     input("\nInspect complete. Press Enter to close browser...")
 
 finally:
